@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEA is Stepping Up! 🌏</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--surface3:#2d333b;
+  --accent:#f78c36;--accent-dim:rgba(247,140,54,.12);
+  --blue:#38bdf8;--green:#3fb950;
+  --text:#e6edf3;--muted:#8b949e;--border:#30363d;
+  --r:12px;--r-sm:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;min-height:100vh;line-height:1.5}
+
+/* ── HEADER ── */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 0;position:sticky;top:0;z-index:100}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:1.25rem;font-weight:800;background:linear-gradient(120deg,var(--accent),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap}
+.hdr-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.save-status{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.save-status.saving{color:var(--accent)}
+.save-status.saved{color:var(--green)}
+.save-status.error{color:#f87171}
+
+/* ── SETUP BANNER ── */
+.setup-banner{background:#1a1200;border-bottom:2px solid var(--accent);padding:20px 0}
+.setup-banner.off{display:none}
+.setup-inner{max-width:1100px;margin:0 auto;padding:0 20px}
+.setup-title{font-size:1rem;font-weight:700;color:var(--accent);margin-bottom:12px}
+.setup-steps{list-style:none;display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.setup-steps li{font-size:.85rem;color:var(--text);display:flex;gap:8px}
+.setup-steps li::before{content:attr(data-n);background:var(--accent);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;margin-top:1px}
+.setup-steps code{background:var(--surface2);padding:1px 6px;border-radius:4px;font-family:monospace;font-size:.83rem;color:var(--blue)}
+.setup-note{font-size:.78rem;color:var(--muted)}
+
+/* ── LOADING OVERLAY ── */
+.loading-overlay{position:fixed;inset:0;background:rgba(13,17,23,.85);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;backdrop-filter:blur(2px)}
+.loading-overlay.off{display:none}
+.spinner{width:36px;height:36px;border:3px solid var(--surface3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-msg{color:var(--muted);font-size:.9rem}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* ── BUTTONS ── */
+.btn{border:none;padding:9px 20px;border-radius:var(--r-sm);font-size:.875rem;font-weight:600;cursor:pointer;transition:opacity .15s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{opacity:.85}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text)}.btn-ghost:hover{background:var(--surface3)}
+.btn-sm{padding:6px 12px;font-size:.8rem}
+
+/* ── HERO ── */
+.hero{padding:36px 0 24px;text-align:center}
+.hero-label{font-size:.75rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px}
+.hero-total{font-size:3.2rem;font-weight:800;letter-spacing:-2px;background:linear-gradient(120deg,var(--accent) 30%,#ffb347);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1}
+.hero-sub{margin-top:10px;color:var(--muted);font-size:.95rem}
+.hero-sub strong{color:var(--blue)}
+
+/* ── JOURNEY MAP ── */
+.journey{padding:0 0 36px}
+.journey-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px 24px 20px}
+.ms-row{display:flex;margin-bottom:14px}
+.ms-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ms-item:first-child{align-items:flex-start}
+.ms-item:last-child{align-items:flex-end}
+.ms-flag{font-size:1.4rem;position:relative;line-height:1}
+.ms-flag .tick{position:absolute;top:-3px;right:-6px;background:var(--green);border-radius:50%;width:13px;height:13px;font-size:7px;display:flex;align-items:center;justify-content:center;color:#fff}
+.ms-name{font-size:.68rem;color:var(--muted);text-align:center;line-height:1.2;font-weight:500}
+.ms-item.done .ms-name{color:var(--green)}
+.ms-item.next .ms-name{color:var(--accent)}
+.ms-steps{font-size:.6rem;color:var(--muted);opacity:.65}
+.bar-track{height:18px;background:var(--surface3);border-radius:9px;position:relative;overflow:hidden}
+.bar-fill{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--green),#5aba5a 40%,var(--accent));transition:width 1.2s cubic-bezier(.25,.46,.45,.94);position:relative}
+.bar-fill::after{content:'👟';position:absolute;right:-2px;top:50%;transform:translateY(-50%);font-size:1.1rem;filter:drop-shadow(0 0 5px var(--accent))}
+.bar-tick{position:absolute;top:0;height:100%;width:2px;background:var(--bg);pointer-events:none;transform:translateX(-50%)}
+.bar-meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:8px}
+
+/* ── STAT CARDS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-bottom:36px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center}
+.stat-val{font-size:1.75rem;font-weight:700}
+.stat-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-top:3px}
+
+/* ── SECTION ── */
+.section{padding-bottom:40px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.sec-title{font-size:1.05rem;font-weight:700}
+
+/* ── LEADERBOARD ── */
+.lb-list{display:flex;flex-direction:column;gap:9px}
+.lb-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:13px 18px;display:grid;grid-template-columns:40px 1fr 120px;align-items:center;gap:14px}
+.lb-item.podium{border-color:var(--accent);background:var(--accent-dim)}
+.lb-rank{font-weight:800;font-size:1.05rem;color:var(--muted);text-align:center}
+.lb-item.r1 .lb-rank{color:#ffd700}.lb-item.r2 .lb-rank{color:#c0c0c0}.lb-item.r3 .lb-rank{color:#cd7f32}
+.lb-name{font-weight:600;font-size:.9rem;margin-bottom:5px}
+.lb-bar{background:var(--surface3);height:5px;border-radius:3px;overflow:hidden}
+.lb-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--blue))}
+.lb-nums{text-align:right}
+.lb-steps{font-weight:700;font-size:1rem}
+.lb-wks{font-size:.72rem;color:var(--muted)}
+
+/* ── HISTORY TABLE ── */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:.8rem;white-space:nowrap}
+thead th{background:var(--surface2);padding:10px 12px;text-align:right;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border)}
+thead th:first-child,thead th:nth-child(2){text-align:left}
+tbody td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--border)}
+tbody td:first-child,tbody td:nth-child(2){text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--surface2);cursor:pointer}
+.zero{color:var(--surface3)}
+.col-total{font-weight:700;color:var(--accent)}
+.col-week{font-weight:600}
+.ms-week td{background:rgba(63,185,80,.04)}
+.ms-week .col-week{color:var(--green)}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.overlay.off{display:none}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:26px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-title{font-size:1.1rem;font-weight:700}
+.close-btn{background:none;border:none;color:var(--muted);font-size:1.5rem;cursor:pointer;line-height:1;padding:2px 6px}
+.close-btn:hover{color:var(--text)}
+.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:.78rem;color:var(--muted);font-weight:500}
+.fg input{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);padding:9px 12px;font-size:.9rem;width:100%;transition:border-color .15s}
+.fg input:focus{outline:none;border-color:var(--accent)}
+.person-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px}
+.preview{background:var(--surface2);border-radius:var(--r-sm);padding:11px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:.875rem}
+.preview-num{font-weight:700;font-size:1.05rem;color:var(--accent)}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px}
+
+/* ── FOOTER ── */
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:28px 0;border-top:1px solid var(--border)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .hero-total{font-size:2.4rem}
+  .ms-steps{display:none}
+  .ms-name{font-size:.58rem}
+  .lb-item{grid-template-columns:32px 1fr 90px}
+  .save-status{display:none}
+}
+@media(max-width:480px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .person-grid{grid-template-columns:1fr}
+  .meta-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay off" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-msg" id="loadingMsg">Loading…</div>
+</div>
+
+<!-- SETUP BANNER -->
+<div class="setup-banner off" id="setupBanner">
+  <div class="setup-inner">
+    <div class="setup-title">⚙ One-time setup required — connect a shared database so everyone sees the same data</div>
+    <ol class="setup-steps">
+      <li data-n="1">Go to <strong>jsonbin.io</strong> and create a free account.</li>
+      <li data-n="2">Click <strong>Create a Bin</strong>, paste <code>{}</code> as the content, and save it.</li>
+      <li data-n="3">Copy the <strong>Bin ID</strong> shown in the URL (the long string after <code>/b/</code>).</li>
+      <li data-n="4">Go to <strong>Account → API Keys</strong> and copy your <strong>Master Key</strong>.</li>
+      <li data-n="5">Open <strong>sea-steps.html</strong> in a text editor and replace the two placeholder values near the top of the <code>&lt;script&gt;</code> tag, then save and re-upload the file.</li>
+    </ol>
+    <div class="setup-note">⚠ The page is running in preview mode with read-only seed data until configured. Any changes won't be saved.</div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="wrap">
+    <div class="hdr">
+      <div class="logo">🌏 SEA is Stepping Up!</div>
+      <div class="hdr-right">
+        <span class="save-status" id="saveStatus"></span>
+        <button class="btn btn-ghost btn-sm" onclick="refreshData()" title="Reload latest data">⟳ Refresh</button>
+        <button class="btn btn-primary" id="logBtn" onclick="openNew()">+ Log Steps</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">Team Total Steps</div>
+    <div class="hero-total" id="heroTotal">0</div>
+    <div class="hero-sub" id="heroSub"></div>
+  </div>
+
+  <!-- JOURNEY MAP -->
+  <div class="journey">
+    <div class="journey-card">
+      <div class="ms-row" id="msRow"></div>
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill" style="width:0%"></div>
+        <div id="barTicks"></div>
+      </div>
+      <div class="bar-meta">
+        <span id="barPct">0%</span>
+        <span id="barSub"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-val" id="sTotal">—</div>
+      <div class="stat-lbl">Total Steps</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="sActive">—</div>
+      <div class="stat-lbl">Active Walkers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="sWeeks">—</div>
+      <div class="stat-lbl">Weeks Logged</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="sToNext">—</div>
+      <div class="stat-lbl">Steps to Next Stop</div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="section">
+    <div class="sec-hdr"><div class="sec-title">🏆 Leaderboard</div></div>
+    <div class="lb-list" id="lbList"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="section">
+    <div class="sec-hdr">
+      <div class="sec-title">📅 Weekly History</div>
+      <button class="btn btn-ghost btn-sm" id="histBtn" onclick="toggleHist()">Show</button>
+    </div>
+    <div id="histWrap" style="display:none">
+      <div class="tbl-wrap">
+        <table id="histTable"></table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">SEA is Stepping Up! · Data synced via JSONBin.io · Click any week row to edit</div>
+</footer>
+
+<!-- LOG STEPS MODAL -->
+<div class="overlay off" id="overlay" onclick="outsideClose(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modalTitle">Log Steps</div>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="meta-row">
+      <div class="fg">
+        <label>Week Label</label>
+        <input id="inLabel" placeholder="Week 16" />
+      </div>
+      <div class="fg">
+        <label>Date (week ending)</label>
+        <input id="inDate" type="date" />
+      </div>
+    </div>
+    <div class="person-grid" id="personGrid"></div>
+    <div class="preview">
+      <span>Week Total</span>
+      <span class="preview-num" id="previewTotal">0 steps</span>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveWeek()">Save Week</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── JSONBIN CONFIG ────────────────────────────────────────
+// ⚠ BEFORE uploading to GitHub, replace the value below with
+//   an Access Key (NOT the master key). Steps:
+//   1. JSONBin → Account → Access Keys → Create Access Key
+//   2. Assign Read + Update on this bin only
+//   3. Paste that key as API_KEY below, then upload
+const BIN_ID  = '6a0309cec0954111d81055fe';
+const API_KEY = '$2a$10$eoiC1nMkj8KV2MHNDjlQQOzy5fooQf1LYUiibnLoLimlm6QaSusYW';
+// ─────────────────────────────────────────────────────────
+
+const PEOPLE = ["Lindsay","Joy","Katie","Ibeth","Drae","Daphne","Iris","Elben","Jolene","Jaya","Carolyn","Fiona"];
+
+const MILESTONES = [
+  {name:"Singapore",  flag:"🇸🇬", steps:0},
+  {name:"Indonesia",  flag:"🇮🇩", steps:1_000_000},
+  {name:"Philippines",flag:"🇵🇭", steps:4_000_000},
+  {name:"Indochina",  flag:"🌴",  steps:6_500_000},
+  {name:"GC",         flag:"🇨🇳", steps:9_700_000},
+  {name:"Mystery ✨", flag:"❓",  steps:12_100_000},
+];
+const MAX_STEPS = 12_100_000;
+
+const SEED = [
+  {id:1, label:"Week 1",      date:"2025-12-21", steps:{Lindsay:22617,Joy:34041,Katie:36252,Ibeth:29005,Drae:16399,Daphne:0,Iris:0,    Elben:0,Jolene:43911,Jaya:17946,Carolyn:61712,Fiona:45941}},
+  {id:2, label:"Week 2",      date:"2025-12-28", steps:{Lindsay:8195, Joy:43428,Katie:36565,Ibeth:34752,Drae:10890,Daphne:0,Iris:0,    Elben:0,Jolene:43687,Jaya:0,    Carolyn:64204,Fiona:48482}},
+  {id:3, label:"Week 3 🇮🇩",  date:"2026-01-04", steps:{Lindsay:0,    Joy:30121,Katie:34514,Ibeth:74433,Drae:22556,Daphne:0,Iris:51429,Elben:0,Jolene:38493,Jaya:0,    Carolyn:70693,Fiona:50071}},
+  {id:4, label:"Week 4",      date:"2026-01-11", steps:{Lindsay:51548,Joy:38360,Katie:32511,Ibeth:86432,Drae:36754,Daphne:0,Iris:62531,Elben:0,Jolene:74242,Jaya:0,    Carolyn:82068,Fiona:0}},
+  {id:5, label:"Week 5",      date:"2026-01-18", steps:{Lindsay:22421,Joy:39907,Katie:44153,Ibeth:15082,Drae:24268,Daphne:0,Iris:65744,Elben:0,Jolene:79821,Jaya:0,    Carolyn:67949,Fiona:0}},
+  {id:6, label:"Week 6",      date:"2026-01-25", steps:{Lindsay:18851,Joy:31899,Katie:20668,Ibeth:30809,Drae:47145,Daphne:0,Iris:0,    Elben:0,Jolene:74501,Jaya:0,    Carolyn:59493,Fiona:0}},
+  {id:7, label:"Week 7 🇵🇭",  date:"2026-02-01", steps:{Lindsay:0,    Joy:34125,Katie:25364,Ibeth:46216,Drae:0,    Daphne:0,Iris:61789,Elben:0,Jolene:71771,Jaya:0,    Carolyn:70294,Fiona:41384}},
+  {id:8, label:"Week 8",      date:"2026-02-08", steps:{Lindsay:0,    Joy:27790,Katie:40162,Ibeth:39255,Drae:0,    Daphne:0,Iris:66948,Elben:0,Jolene:62825,Jaya:0,    Carolyn:58072,Fiona:58590}},
+  {id:9, label:"Week 9",      date:"2026-02-15", steps:{Lindsay:0,    Joy:0,    Katie:0,    Ibeth:0,    Drae:0,    Daphne:0,Iris:50981,Elben:0,Jolene:91490,Jaya:0,    Carolyn:0,    Fiona:0}},
+  {id:10,label:"Week 10 🌴",  date:"2026-02-22", steps:{Lindsay:0,    Joy:33418,Katie:0,    Ibeth:55832,Drae:0,    Daphne:0,Iris:59395,Elben:0,Jolene:34076,Jaya:0,    Carolyn:97125,Fiona:58072}},
+  {id:11,label:"Week 11",     date:"2026-03-01", steps:{Lindsay:0,    Joy:0,    Katie:0,    Ibeth:35343,Drae:0,    Daphne:0,Iris:62825,Elben:0,Jolene:30114,Jaya:0,    Carolyn:0,    Fiona:0}},
+  {id:12,label:"Week 12",     date:"2026-03-08", steps:{Lindsay:27216,Joy:0,    Katie:0,    Ibeth:0,    Drae:36701,Daphne:0,Iris:0,    Elben:0,Jolene:0,    Jaya:0,    Carolyn:0,    Fiona:0}},
+  {id:13,label:"Week 13 🇨🇳", date:"2026-03-15", steps:{Lindsay:0,    Joy:0,    Katie:0,    Ibeth:0,    Drae:0,    Daphne:0,Iris:0,    Elben:0,Jolene:0,    Jaya:0,    Carolyn:0,    Fiona:0}},
+  {id:14,label:"Week 14",     date:"2026-03-22", steps:{Lindsay:0,    Joy:0,    Katie:0,    Ibeth:0,    Drae:0,    Daphne:0,Iris:0,    Elben:0,Jolene:0,    Jaya:0,    Carolyn:0,    Fiona:0}},
+  {id:15,label:"Week 15",     date:"2026-03-29", steps:{Lindsay:0,    Joy:0,    Katie:0,    Ibeth:0,    Drae:0,    Daphne:0,Iris:0,    Elben:0,Jolene:0,    Jaya:0,    Carolyn:0,    Fiona:0}},
+];
+
+// ── STATE ─────────────────────────────────────────────────
+let db = null;
+let editId = null;
+
+function isConfigured() {
+  return BIN_ID !== 'YOUR_BIN_ID_HERE' && API_KEY !== 'YOUR_API_KEY_HERE';
+}
+
+// ── JSONBIN API ───────────────────────────────────────────
+const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+const HEADERS = {'Content-Type':'application/json','X-Access-Key':API_KEY};
+
+async function fetchBin() {
+  const res = await fetch(BIN_URL + '/latest', {headers: HEADERS});
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()).record;
+}
+
+async function putBin(data) {
+  const res = await fetch(BIN_URL, {method:'PUT', headers: HEADERS, body: JSON.stringify(data)});
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
+// ── INIT ──────────────────────────────────────────────────
+async function init() {
+  if (!isConfigured()) {
+    document.getElementById('setupBanner').classList.remove('off');
+    db = {weeks: JSON.parse(JSON.stringify(SEED)), nextId: 16};
+    render();
+    return;
+  }
+
+  showLoading('Loading team data…');
+  try {
+    const record = await fetchBin();
+    if (!record.weeks || record.weeks.length === 0) {
+      // First load: seed the bin with historical data
+      db = {weeks: JSON.parse(JSON.stringify(SEED)), nextId: 16};
+      await putBin(db);
+    } else {
+      db = record;
+    }
+  } catch(e) {
+    db = {weeks: JSON.parse(JSON.stringify(SEED)), nextId: 16};
+    setStatus('⚠ Could not load — check config', 'error');
+  }
+  hideLoading();
+  render();
+}
+
+async function persist(d) {
+  if (!isConfigured()) return;
+  setStatus('Saving…', 'saving');
+  setSaveBtnState(true);
+  try {
+    await putBin(d);
+    setStatus('✓ Saved', 'saved');
+    setTimeout(() => setStatus('', ''), 3000);
+  } catch(e) {
+    setStatus('⚠ Save failed — check connection', 'error');
+  }
+  setSaveBtnState(false);
+}
+
+async function refreshData() {
+  if (!isConfigured()) return;
+  showLoading('Refreshing…');
+  try {
+    db = await fetchBin();
+    setStatus('✓ Refreshed', 'saved');
+    setTimeout(() => setStatus('', ''), 3000);
+  } catch(e) {
+    setStatus('⚠ Refresh failed', 'error');
+  }
+  hideLoading();
+  render();
+}
+
+// ── UI HELPERS ────────────────────────────────────────────
+function showLoading(msg) {
+  document.getElementById('loadingMsg').textContent = msg;
+  document.getElementById('loadingOverlay').classList.remove('off');
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.add('off');
+}
+function setStatus(msg, type) {
+  const el = document.getElementById('saveStatus');
+  el.textContent = msg;
+  el.className = 'save-status' + (type ? ' ' + type : '');
+}
+function setSaveBtnState(disabled) {
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = disabled;
+  btn.textContent = disabled ? 'Saving…' : 'Save Week';
+}
+
+// ── COMPUTED ──────────────────────────────────────────────
+function grandTotal() {
+  return db.weeks.reduce((s,w) => s + PEOPLE.reduce((a,p) => a+(w.steps[p]||0), 0), 0);
+}
+function personTotals() {
+  const t = {};
+  PEOPLE.forEach(p => t[p] = 0);
+  db.weeks.forEach(w => PEOPLE.forEach(p => { t[p] += (w.steps[p]||0); }));
+  return t;
+}
+function weekCount(name) { return db.weeks.filter(w=>(w.steps[name]||0)>0).length; }
+function nextMilestoneIdx(total) {
+  for (let i=0;i<MILESTONES.length;i++) if (total<MILESTONES[i].steps) return i;
+  return MILESTONES.length-1;
+}
+function fmt(n) { return Math.round(n).toLocaleString(); }
+
+// ── RENDER ────────────────────────────────────────────────
+function render() {
+  const total = grandTotal();
+  const nextIdx = nextMilestoneIdx(total);
+  const curIdx  = nextIdx - 1;
+  const nextM   = MILESTONES[nextIdx];
+  const pct     = Math.min(100, (total/MAX_STEPS)*100);
+
+  document.getElementById('heroTotal').textContent = fmt(total);
+  if (total >= MAX_STEPS) {
+    document.getElementById('heroSub').innerHTML = '🎉 Full journey complete — amazing work!';
+  } else {
+    const left = nextM.steps - total;
+    document.getElementById('heroSub').innerHTML =
+      `Next stop: <strong>${nextM.flag} ${nextM.name}</strong>&nbsp;&nbsp;·&nbsp;&nbsp;${fmt(left)} steps to go`;
+  }
+
+  document.getElementById('barFill').style.width = pct + '%';
+  document.getElementById('barPct').textContent = pct.toFixed(1) + '% of full journey';
+  if (total < MAX_STEPS && curIdx >= 0) {
+    const legPct = Math.round((total - MILESTONES[curIdx].steps) /
+                              (nextM.steps - MILESTONES[curIdx].steps) * 100);
+    document.getElementById('barSub').textContent =
+      `${legPct}% through current leg (${MILESTONES[curIdx].name} → ${nextM.name})`;
+  } else {
+    document.getElementById('barSub').textContent = total >= MAX_STEPS ? 'Journey complete!' : '';
+  }
+
+  const ticks = document.getElementById('barTicks');
+  ticks.innerHTML = '';
+  MILESTONES.forEach(m => {
+    if (m.steps === 0 || m.steps === MAX_STEPS) return;
+    const d = document.createElement('div');
+    d.className = 'bar-tick';
+    d.style.left = (m.steps/MAX_STEPS*100) + '%';
+    ticks.appendChild(d);
+  });
+
+  const msRow = document.getElementById('msRow');
+  msRow.innerHTML = '';
+  MILESTONES.forEach((m,i) => {
+    const done = total >= m.steps;
+    const isNext = i === nextIdx;
+    const div = document.createElement('div');
+    div.className = 'ms-item' + (done?' done':'') + (isNext?' next':'');
+    const badge = done && i > 0 ? '<div class="tick">✓</div>' : '';
+    div.innerHTML = `<div class="ms-flag">${m.flag}${badge}</div>
+      <div class="ms-name">${m.name}</div>
+      <div class="ms-steps">${i===0?'Start':fmt(m.steps)}</div>`;
+    msRow.appendChild(div);
+  });
+
+  document.getElementById('sTotal').textContent = (total/1_000_000).toFixed(2)+'M';
+  const tots = personTotals();
+  const active = PEOPLE.filter(p => tots[p] > 0).length;
+  document.getElementById('sActive').textContent = active;
+  const logged = db.weeks.filter(w=>PEOPLE.some(p=>(w.steps[p]||0)>0)).length;
+  document.getElementById('sWeeks').textContent = logged;
+  const toNext = total >= MAX_STEPS ? 0 : (nextM.steps - total);
+  document.getElementById('sToNext').textContent = toNext > 0 ? fmt(toNext) : '🎉';
+
+  const sorted = [...PEOPLE].sort((a,b)=>tots[b]-tots[a]);
+  const maxT = Math.max(...Object.values(tots));
+  const lb = document.getElementById('lbList');
+  lb.innerHTML = '';
+  sorted.forEach((name,i) => {
+    const rank = i+1;
+    const w = weekCount(name);
+    const barW = maxT>0 ? (tots[name]/maxT*100) : 0;
+    const medals = ['🥇','🥈','🥉'];
+    const div = document.createElement('div');
+    div.className = `lb-item r${rank}` + (rank<=3?' podium':'');
+    div.innerHTML = `
+      <div class="lb-rank">${rank<=3 ? medals[rank-1] : rank}</div>
+      <div>
+        <div class="lb-name">${name}</div>
+        <div class="lb-bar"><div class="lb-bar-fill" style="width:${barW}%"></div></div>
+      </div>
+      <div class="lb-nums">
+        <div class="lb-steps">${fmt(tots[name])}</div>
+        <div class="lb-wks">${w} week${w!==1?'s':''}</div>
+      </div>`;
+    lb.appendChild(div);
+  });
+
+  renderHistory();
+}
+
+function renderHistory() {
+  const t = document.getElementById('histTable');
+  const hdrs = ['<th>Week</th><th>Date</th>', ...PEOPLE.map(p=>`<th>${p}</th>`), '<th>Total</th>'];
+  t.innerHTML = `<thead><tr>${hdrs.join('')}</tr></thead><tbody id="histBody"></tbody>`;
+  const body = document.getElementById('histBody');
+  [...db.weeks].reverse().forEach(w => {
+    const wt = PEOPLE.reduce((s,p)=>s+(w.steps[p]||0),0);
+    const isMsRow = /[🇮🇩🇵🇭🌴🇨🇳]/.test(w.label);
+    const tr = document.createElement('tr');
+    if (isMsRow) tr.className = 'ms-week';
+    let cells = `<td class="col-week">${w.label}</td><td>${w.date}</td>`;
+    PEOPLE.forEach(p => {
+      const s = w.steps[p]||0;
+      cells += `<td class="${s===0?'zero':''}">${s===0?'—':fmt(s)}</td>`;
+    });
+    cells += `<td class="col-total">${wt>0?fmt(wt):'—'}</td>`;
+    tr.innerHTML = cells;
+    tr.title = 'Click to edit this week';
+    tr.onclick = () => openEdit(w.id);
+    body.appendChild(tr);
+  });
+}
+
+// ── MODAL ─────────────────────────────────────────────────
+function buildInputs(weekData) {
+  const grid = document.getElementById('personGrid');
+  grid.innerHTML = '';
+  PEOPLE.forEach(name => {
+    const val = weekData ? (weekData.steps[name]||0) : '';
+    const div = document.createElement('div');
+    div.className = 'fg';
+    div.innerHTML = `<label>${name}</label>
+      <input type="text" inputmode="numeric" id="pi-${name}"
+             value="${val||''}" placeholder="0" oninput="calcPreview()">`;
+    grid.appendChild(div);
+  });
+}
+function calcPreview() {
+  let t = 0;
+  PEOPLE.forEach(p => { t += parseInt(document.getElementById(`pi-${p}`)?.value||'0')||0; });
+  document.getElementById('previewTotal').textContent = fmt(t)+' steps';
+}
+function openNew() {
+  editId = null;
+  const id = db.nextId || db.weeks.length+1;
+  document.getElementById('modalTitle').textContent = 'Log New Week';
+  document.getElementById('inLabel').value = `Week ${id}`;
+  document.getElementById('inDate').value = '';
+  buildInputs(null);
+  calcPreview();
+  document.getElementById('overlay').classList.remove('off');
+}
+function openEdit(id) {
+  const w = db.weeks.find(x=>x.id===id);
+  if (!w) return;
+  editId = id;
+  document.getElementById('modalTitle').textContent = `Edit ${w.label}`;
+  document.getElementById('inLabel').value = w.label;
+  document.getElementById('inDate').value = w.date;
+  buildInputs(w);
+  calcPreview();
+  document.getElementById('overlay').classList.remove('off');
+}
+function closeModal() {
+  document.getElementById('overlay').classList.add('off');
+  editId = null;
+}
+function outsideClose(e) {
+  if (e.target===document.getElementById('overlay')) closeModal();
+}
+async function saveWeek() {
+  const label = document.getElementById('inLabel').value.trim()||`Week ${db.nextId}`;
+  const date  = document.getElementById('inDate').value;
+  const steps = {};
+  PEOPLE.forEach(p => { steps[p] = parseInt(document.getElementById(`pi-${p}`)?.value||'0')||0; });
+  if (editId !== null) {
+    const w = db.weeks.find(x=>x.id===editId);
+    if (w) { w.label=label; w.date=date; w.steps=steps; }
+  } else {
+    const id = db.nextId||db.weeks.length+1;
+    db.weeks.push({id,label,date,steps});
+    db.nextId = id+1;
+  }
+  closeModal();
+  render();
+  await persist(db);
+}
+
+// ── HISTORY TOGGLE ────────────────────────────────────────
+function toggleHist() {
+  const w = document.getElementById('histWrap');
+  const b = document.getElementById('histBtn');
+  const show = w.style.display==='none';
+  w.style.display = show?'block':'none';
+  b.textContent = show?'Hide':'Show';
+}
+
+init();
+</script>
+</body>
+</html>
